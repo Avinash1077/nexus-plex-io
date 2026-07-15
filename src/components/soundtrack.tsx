@@ -1,0 +1,93 @@
+import { Music, ExternalLink } from "lucide-react";
+
+type Track = { title: string; length: number | null; artist?: string; number?: string };
+
+type Props = {
+  data: {
+    found: boolean;
+    albumName?: string;
+    artist?: string;
+    composer?: string;
+    coverArtUrl?: string | null;
+    trackCount?: number;
+    tracks?: Track[];
+    links: { spotify: string; appleMusic: string; youtubeMusic: string };
+  };
+};
+
+function fmt(ms: number | null) {
+  if (!ms) return "";
+  const s = Math.round(ms / 1000);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, "0")}`;
+}
+
+export function Soundtrack({ data }: Props) {
+  return (
+    <div className="rounded-3xl glass p-6 md:p-8">
+      <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+        <div className="mx-auto w-40 shrink-0 md:mx-0 md:w-full">
+          <div className="aspect-square w-full overflow-hidden rounded-2xl bg-muted ring-1 ring-white/10">
+            {data.coverArtUrl ? (
+              <img src={data.coverArtUrl} alt={data.albumName ?? "Soundtrack cover"} className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center">
+                <Music className="h-12 w-12 text-muted-foreground" />
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="min-w-0">
+          {data.found ? (
+            <>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground">Soundtrack</p>
+              <h3 className="mt-1 text-2xl font-bold">{data.albumName}</h3>
+              {data.composer ? <p className="mt-1 text-sm text-muted-foreground">Composer: {data.composer}</p> : null}
+              {data.artist && data.artist !== data.composer ? (
+                <p className="text-sm text-muted-foreground">Artist: {data.artist}</p>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <p className="text-xs uppercase tracking-widest text-muted-foreground">Soundtrack</p>
+              <h3 className="mt-1 text-2xl font-bold">No album metadata found</h3>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Search on your favourite music service to find the soundtrack.
+              </p>
+            </>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a href={data.links.spotify} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-[#1DB954] px-3 py-1.5 text-xs font-semibold text-black transition hover:opacity-90">
+              Spotify <ExternalLink className="h-3 w-3" />
+            </a>
+            <a href={data.links.appleMusic} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-black transition hover:opacity-90">
+              Apple Music <ExternalLink className="h-3 w-3" />
+            </a>
+            <a href={data.links.youtubeMusic} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90">
+              YouTube Music <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      {data.tracks?.length ? (
+        <div className="mt-8">
+          <p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Tracklist ({data.tracks.length})</p>
+          <ol className="divide-y divide-white/5">
+            {data.tracks.map((t, i) => (
+              <li key={i} className="grid grid-cols-[2ch_1fr_auto] items-center gap-3 py-2 text-sm">
+                <span className="text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                <div className="min-w-0">
+                  <p className="truncate">{t.title}</p>
+                  {t.artist ? <p className="truncate text-xs text-muted-foreground">{t.artist}</p> : null}
+                </div>
+                <span className="tabular-nums text-xs text-muted-foreground">{fmt(t.length)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+    </div>
+  );
+}
