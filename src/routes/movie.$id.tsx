@@ -4,6 +4,7 @@ import { getMovie } from "@/lib/content.functions";
 import { DetailShell, SectionHeading, CastGrid, CardGrid } from "@/components/detail-shell";
 import { ContentCard } from "@/components/content-card";
 import { Soundtrack } from "@/components/soundtrack";
+import type { MediaCard } from "@/lib/content.types";
 
 const q = (id: number) =>
   queryOptions({
@@ -37,7 +38,7 @@ function MoviePage() {
       language={m.language}
       genres={m.genres}
       status={m.status}
-      studios={m.studios.map((s) => s.name)}
+      studios={m.studios.map((s: { name: string }) => s.name)}
       trailerHref={m.trailerKey ? `https://www.youtube.com/watch?v=${m.trailerKey}` : null}
       extraChips={m.director ? <span>Directed by {m.director}</span> : null}
     >
@@ -67,13 +68,13 @@ function MoviePage() {
       {m.similar.length ? (
         <section className="mb-12">
           <SectionHeading>Similar Titles</SectionHeading>
-          <CardGrid>{m.similar.map((c) => <ContentCard key={c.id} card={c} />)}</CardGrid>
+          <CardGrid>{m.similar.map((c: MediaCard) => <ContentCard key={String(c.id)} card={c} />)}</CardGrid>
         </section>
       ) : null}
       {m.recommendations.length ? (
         <section>
           <SectionHeading>Recommendations</SectionHeading>
-          <CardGrid>{m.recommendations.map((c) => <ContentCard key={c.id} card={c} />)}</CardGrid>
+          <CardGrid>{m.recommendations.map((c: MediaCard) => <ContentCard key={String(c.id)} card={c} />)}</CardGrid>
         </section>
       ) : null}
     </DetailShell>
