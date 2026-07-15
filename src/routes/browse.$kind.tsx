@@ -67,8 +67,9 @@ function BrowsePage() {
   const { data } = useSuspenseQuery(browseQ({ kind, ...search }));
   const { data: genresData } = useQuery(genresQ(kind));
 
-  const update = (patch: Partial<z.infer<typeof searchSchema>>) =>
-    navigate({ search: (prev) => ({ ...prev, ...patch, page: 1 }) });
+  type SP = z.infer<typeof searchSchema>;
+  const update = (patch: Partial<SP>) =>
+    navigate({ search: (prev: SP) => ({ ...prev, ...patch, page: 1 }) });
 
   return (
     <div className="mx-auto max-w-[1600px] px-4 py-8 md:px-8">
@@ -82,7 +83,7 @@ function BrowsePage() {
 
       <div className="mb-8 flex flex-wrap gap-2">
         <Select label="Genre" value={search.genre} onChange={(v) => update({ genre: v })}
-          options={[["", "All genres"], ...(genresData?.genres ?? []).map((g) => [g.id, g.name] as [string, string])]} />
+          options={[["", "All genres"], ...(genresData?.genres ?? []).map((g: { id: string; name: string }) => [g.id, g.name] as [string, string])]} />
         {kind !== "anime" && (
           <Select label="Language" value={search.language} onChange={(v) => update({ language: v })}
             options={[["", "Any language"], ...LANGS as Array<[string, string]>]} />
@@ -108,7 +109,7 @@ function BrowsePage() {
       <div className="mt-8 flex items-center justify-center gap-3">
         <button
           disabled={search.page <= 1}
-          onClick={() => navigate({ search: (p) => ({ ...p, page: Math.max(1, p.page - 1) }) })}
+          onClick={() => navigate({ search: (p: SP) => ({ ...p, page: Math.max(1, p.page - 1) }) })}
           className="rounded-full glass px-4 py-2 text-sm disabled:opacity-40"
         >
           Previous
@@ -116,7 +117,7 @@ function BrowsePage() {
         <span className="text-sm text-muted-foreground">Page {search.page}</span>
         <button
           disabled={!data.hasMore}
-          onClick={() => navigate({ search: (p) => ({ ...p, page: p.page + 1 }) })}
+          onClick={() => navigate({ search: (p: SP) => ({ ...p, page: p.page + 1 }) })}
           className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40"
         >
           Next

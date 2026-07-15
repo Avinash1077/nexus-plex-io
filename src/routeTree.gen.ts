@@ -13,6 +13,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
+import { Route as BrowseKindRouteImport } from './routes/browse.$kind'
 import { Route as AnimeIdRouteImport } from './routes/anime.$id'
 
 const SearchRoute = SearchRouteImport.update({
@@ -35,6 +36,11 @@ const MovieIdRoute = MovieIdRouteImport.update({
   path: '/movie/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BrowseKindRoute = BrowseKindRouteImport.update({
+  id: '/browse/$kind',
+  path: '/browse/$kind',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimeIdRoute = AnimeIdRouteImport.update({
   id: '/anime/$id',
   path: '/anime/$id',
@@ -45,6 +51,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/browse/$kind': typeof BrowseKindRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
 }
@@ -52,6 +59,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/browse/$kind': typeof BrowseKindRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
 }
@@ -60,21 +68,42 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/browse/$kind': typeof BrowseKindRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/search' | '/anime/$id' | '/movie/$id' | '/tv/$id'
+  fullPaths:
+    | '/'
+    | '/search'
+    | '/anime/$id'
+    | '/browse/$kind'
+    | '/movie/$id'
+    | '/tv/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/search' | '/anime/$id' | '/movie/$id' | '/tv/$id'
-  id: '__root__' | '/' | '/search' | '/anime/$id' | '/movie/$id' | '/tv/$id'
+  to:
+    | '/'
+    | '/search'
+    | '/anime/$id'
+    | '/browse/$kind'
+    | '/movie/$id'
+    | '/tv/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/search'
+    | '/anime/$id'
+    | '/browse/$kind'
+    | '/movie/$id'
+    | '/tv/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SearchRoute: typeof SearchRoute
   AnimeIdRoute: typeof AnimeIdRoute
+  BrowseKindRoute: typeof BrowseKindRoute
   MovieIdRoute: typeof MovieIdRoute
   TvIdRoute: typeof TvIdRoute
 }
@@ -109,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MovieIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/browse/$kind': {
+      id: '/browse/$kind'
+      path: '/browse/$kind'
+      fullPath: '/browse/$kind'
+      preLoaderRoute: typeof BrowseKindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/anime/$id': {
       id: '/anime/$id'
       path: '/anime/$id'
@@ -123,6 +159,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SearchRoute: SearchRoute,
   AnimeIdRoute: AnimeIdRoute,
+  BrowseKindRoute: BrowseKindRoute,
   MovieIdRoute: MovieIdRoute,
   TvIdRoute: TvIdRoute,
 }
