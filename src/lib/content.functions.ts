@@ -7,14 +7,30 @@ export const getHome = createServerFn({ method: "GET" }).handler(async () => {
   const { anilist, ANIME_CARD_FRAGMENT } = await import("./anilist.server");
   const { mapMovie, mapTv, mapAnime } = await import("./content.mappers");
 
+  async function safeAnime(promise: Promise<any>, fallbackFilter: "bypopularity" | "airing" | "favorite") {
+    try {
+      return await promise;
+    } catch (e) {
+      console.warn("AniList failed, falling back to Jikan:", (e as Error).message);
+      const { jikanTopAnime } = await import("./jikan.server");
+      return jikanTopAnime(fallbackFilter);
+    }
+  }
+
   const [trending, popMovies, popTv, topRatedMovies, upcoming, popAnime, trendingAnime] = await Promise.all([
     tmdb<any>("/trending/all/week"),
     tmdb<any>("/movie/popular"),
     tmdb<any>("/tv/popular"),
     tmdb<any>("/movie/top_rated"),
     tmdb<any>("/movie/upcoming"),
-    anilist<any>(`query { Page(perPage: 20) { media(type: ANIME, sort: POPULARITY_DESC) { ${ANIME_CARD_FRAGMENT} } } }`),
-    anilist<any>(`query { Page(perPage: 20) { media(type: ANIME, sort: TRENDING_DESC) { ${ANIME_CARD_FRAGMENT} } } }`),
+    safeAnime(
+      anilist<any>(`query { Page(perPage: 20) { media(type: ANIME, sort: POPULARITY_DESC) { ${ANIME_CARD_FRAGMENT} } } }`),
+      "bypopularity",
+    ),
+    safeAnime(
+      anilist<any>(`query { Page(perPage: 20) { media(type: ANIME, sort: TRENDING_DESC) { ${ANIME_CARD_FRAGMENT} } } }`),
+      "airing",
+    ),
   ]);
 
   const trendingCards = (trending.results ?? []).map((r: any) =>
@@ -45,7 +61,12 @@ export const search = createServerFn({ method: "GET" })
 
     const [multi, animeRes] = await Promise.all([
       tmdb<any>("/search/multi", { query: q, include_adult: "false" }),
-      anilist<any>(`query ($q: String) { Page(perPage: 20) { media(type: ANIME, search: $q, sort: SEARCH_MATCH) { ${ANIME_CARD_FRAGMENT} } } }`, { q }),
+      anilist<any>(`query ($q: String) { Page(perPage: 20) { media(type: ANIME, search: $q, sort: SEARCH_MATCH) { ${ANIME_CARD_FRAGMENT} } } }`, { q })
+        .catch(async (e) => {
+          console.warn("AniList search failed, falling back to Jikan:", e.message);
+          const { jikanSearchAnime } = await import("./jikan.server");
+          return jikanSearchAnime(q);
+        }),
     ]);
     const movies = (multi.results ?? []).filter((r: any) => r.media_type === "movie").map(mapMovie);
     const tv = (multi.results ?? []).filter((r: any) => r.media_type === "tv").map(mapTv);
@@ -195,7 +216,14 @@ export const getAnime = createServerFn({ method: "GET" })
     const { mapAnime } = await import("./content.mappers");
     const { findSoundtrack } = await import("./musicbrainz.server");
 
-    const res = await anilist<any>(ANIME_DETAILS_QUERY, { id: data.id });
+    let res: any;
+    try {
+      res = await anilist<any>(ANIME_DETAILS_QUERY, { id: data.id });
+    } catch (e) {
+      console.warn("AniList details failed, falling back to Jikan:", (e as Error).message);
+      const { jikanAnimeDetails } = await import("./jikan.server");
+      res = await jikanAnimeDetails(data.id);
+    }
     const a = res.Media;
 
     // Themes from Jikan (MyAnimeList) — best-effort
