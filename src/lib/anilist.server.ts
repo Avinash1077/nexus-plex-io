@@ -3,7 +3,11 @@ const ENDPOINT = "https://graphql.anilist.co";
 export async function anilist<T = any>(query: string, variables: Record<string, any> = {}): Promise<T> {
   const res = await fetch(ENDPOINT, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json",
+      "user-agent": "Kaleido/1.0 (+https://lovable.dev)",
+    },
     body: JSON.stringify({ query, variables }),
   });
   if (!res.ok) throw new Error(`AniList ${res.status}: ${await res.text().catch(() => res.statusText)}`);
