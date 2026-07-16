@@ -82,10 +82,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Kaleido — Discover Movies, TV, Anime & More" },
       { name: "description", content: "A premium discovery platform for movies, TV series, anime, documentaries and their soundtracks. Search, browse and dive deep across every kind of story." },
       { name: "author", content: "Kaleido" },
-      { property: "og:title", content: "Kaleido — Entertainment Discovery" },
-      { property: "og:description", content: "Search movies, TV, anime, web series, documentaries and soundtracks in one place." },
+      { property: "og:title", content: "Kaleido — Discover Movies, TV, Anime & More" },
+      { property: "og:description", content: "A premium discovery platform for movies, TV series, anime, documentaries and their soundtracks. Search, browse and dive deep across every kind of story." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Kaleido — Discover Movies, TV, Anime & More" },
+      { name: "twitter:description", content: "A premium discovery platform for movies, TV series, anime, documentaries and their soundtracks. Search, browse and dive deep across every kind of story." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bedb962f-d24b-4560-8c7b-43e980a3549e/id-preview-b5e72469--e473703d-af03-4b37-b157-61a850f0f560.lovable.app-1784169993832.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/bedb962f-d24b-4560-8c7b-43e980a3549e/id-preview-b5e72469--e473703d-af03-4b37-b157-61a850f0f560.lovable.app-1784169993832.png" },
     ],
     links: [
       {
