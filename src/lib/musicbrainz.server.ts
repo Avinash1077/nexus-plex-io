@@ -20,6 +20,12 @@ export type Soundtrack = {
   trackCount?: number;
   tracks?: Array<{ title: string; length: number | null; artist?: string; number?: string }>;
   links: { spotify: string; appleMusic: string; youtubeMusic: string };
+  spotify?: {
+    albumUrl: string;
+    albumId: string;
+    releaseDate?: string | null;
+    tracks: Array<{ id: string; name: string; artist: string; durationMs: number; previewUrl: string | null; url: string; trackNumber: number }>;
+  } | null;
 };
 
 function externalLinks(query: string): Soundtrack["links"] {
@@ -34,13 +40,42 @@ function externalLinks(query: string): Soundtrack["links"] {
 export async function findSoundtrack(title: string, year?: number | string | null): Promise<Soundtrack> {
   const searchQuery = `${title} soundtrack`;
   const links = externalLinks(searchQuery);
+  // Try Spotify first — richer data, direct links.
+  let spotify: Soundtrack["spotify"] = null;
+  try {
+    const { findSpotifySoundtrack } = await import("./spotify.server");
+    const sp = await findSpotifySoundtrack(title, year ?? null);
+    if (sp) {
+      spotify = {
+        albumUrl: sp.url,
+        albumId: sp.id,
+        releaseDate: sp.releaseDate,
+        tracks: sp.tracks,
+      };
+      // If Spotify found a great match, we can return early with combined data.
+      const spotifyLinks = { ...links, spotify: sp.url };
+      return {
+        found: true,
+        albumName: sp.name,
+        artist: sp.artist,
+        composer: sp.artist,
+        coverArtUrl: sp.image,
+        trackCount: sp.tracks.length,
+        tracks: sp.tracks.map((t) => ({ title: t.name, length: t.durationMs, artist: t.artist, number: String(t.trackNumber) })),
+        links: spotifyLinks,
+        spotify,
+      };
+    }
+  } catch {
+    /* fall through to MusicBrainz */
+  }
   try {
     const q = encodeURIComponent(
       `release:"${title.replace(/"/g, "")}" AND (secondarytype:soundtrack OR type:soundtrack)`,
     );
     const search = await mb<any>(`release-group?query=${q}&limit=5`);
     const rg = search["release-groups"]?.[0];
-    if (!rg) return { found: false, links };
+    if (!rg) return { found: false, links, spotify };
     // Get one release from group with tracks
     const releases = await mb<any>(`release?release-group=${rg.id}&inc=recordings+artist-credits&limit=1`);
     const release = releases.releases?.[0];
@@ -83,8 +118,9 @@ export async function findSoundtrack(title: string, year?: number | string | nul
       trackCount: tracks.length,
       tracks: tracks.slice(0, 40),
       links,
+      spotify,
     };
   } catch {
-    return { found: false, links };
+    return { found: false, links, spotify };
   }
 }

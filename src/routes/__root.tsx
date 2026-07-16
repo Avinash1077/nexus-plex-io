@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "../components/site-header";
+import { KaleidoAI } from "../components/kaleido-ai";
 
 function NotFoundComponent() {
   return (
@@ -127,6 +128,7 @@ function RootComponent() {
       <footer className="border-t border-white/5 py-8 text-center text-xs text-muted-foreground">
         Data by TMDb, AniList & MusicBrainz. Kaleido is a discovery platform — no media is hosted.
       </footer>
+      <KaleidoAI />
     </QueryClientProvider>
   );
 }

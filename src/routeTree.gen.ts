@@ -14,6 +14,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as TvIdRouteImport } from './routes/tv.$id'
 import { Route as MovieIdRouteImport } from './routes/movie.$id'
 import { Route as BrowseKindRouteImport } from './routes/browse.$kind'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AnimeIdRouteImport } from './routes/anime.$id'
 
 const SearchRoute = SearchRouteImport.update({
@@ -41,6 +42,11 @@ const BrowseKindRoute = BrowseKindRouteImport.update({
   path: '/browse/$kind',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimeIdRoute = AnimeIdRouteImport.update({
   id: '/anime/$id',
   path: '/anime/$id',
@@ -51,6 +57,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/chat': typeof ApiChatRoute
   '/browse/$kind': typeof BrowseKindRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/chat': typeof ApiChatRoute
   '/browse/$kind': typeof BrowseKindRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
@@ -68,6 +76,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/search': typeof SearchRoute
   '/anime/$id': typeof AnimeIdRoute
+  '/api/chat': typeof ApiChatRoute
   '/browse/$kind': typeof BrowseKindRoute
   '/movie/$id': typeof MovieIdRoute
   '/tv/$id': typeof TvIdRoute
@@ -78,6 +87,7 @@ export interface FileRouteTypes {
     | '/'
     | '/search'
     | '/anime/$id'
+    | '/api/chat'
     | '/browse/$kind'
     | '/movie/$id'
     | '/tv/$id'
@@ -86,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/search'
     | '/anime/$id'
+    | '/api/chat'
     | '/browse/$kind'
     | '/movie/$id'
     | '/tv/$id'
@@ -94,6 +105,7 @@ export interface FileRouteTypes {
     | '/'
     | '/search'
     | '/anime/$id'
+    | '/api/chat'
     | '/browse/$kind'
     | '/movie/$id'
     | '/tv/$id'
@@ -103,6 +115,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SearchRoute: typeof SearchRoute
   AnimeIdRoute: typeof AnimeIdRoute
+  ApiChatRoute: typeof ApiChatRoute
   BrowseKindRoute: typeof BrowseKindRoute
   MovieIdRoute: typeof MovieIdRoute
   TvIdRoute: typeof TvIdRoute
@@ -145,6 +158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BrowseKindRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/anime/$id': {
       id: '/anime/$id'
       path: '/anime/$id'
@@ -159,6 +179,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SearchRoute: SearchRoute,
   AnimeIdRoute: AnimeIdRoute,
+  ApiChatRoute: ApiChatRoute,
   BrowseKindRoute: BrowseKindRoute,
   MovieIdRoute: MovieIdRoute,
   TvIdRoute: TvIdRoute,
@@ -166,13 +187,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
