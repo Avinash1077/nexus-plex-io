@@ -64,16 +64,27 @@ export async function findSpotifySoundtrack(title: string, year?: number | strin
     const scored = albums
       .map((a: any) => {
         const name = (a.name ?? "").toLowerCase();
+        const t = title.toLowerCase();
+        const hasKeyword =
+          name.includes("soundtrack") ||
+          name.includes("original motion picture") ||
+          name.includes("original television") ||
+          name.includes("score") ||
+          name.includes("ost");
         const boost =
           (name.includes("soundtrack") ? 3 : 0) +
-          (name.includes("original motion picture") ? 3 : 0) +
+          (name.includes("original motion picture") ? 4 : 0) +
+          (name.includes("original television") ? 4 : 0) +
           (name.includes("score") ? 2 : 0) +
-          (name.includes(title.toLowerCase()) ? 2 : 0);
+          (name.includes(t) ? 2 : 0) +
+          (hasKeyword && name.includes(t) ? 3 : 0);
         return { a, boost };
       })
       .sort((x: any, y: any) => y.boost - x.boost);
     const pick = scored[0]?.a;
-    if (!pick || (scored[0].boost < 2 && q === queries[0])) continue;
+    // Require both a soundtrack keyword AND the title to appear — avoids
+    // matching unrelated albums that happen to share the film's name.
+    if (!pick || scored[0].boost < 5) continue;
     const albumId = pick.id as string;
     const tracksRes = await fetch(`https://api.spotify.com/v1/albums/${albumId}/tracks?limit=50`, {
       headers: { Authorization: `Bearer ${token}` },
