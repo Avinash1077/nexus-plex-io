@@ -18,7 +18,7 @@ export type Soundtrack = {
   releaseId?: string;
   coverArtUrl?: string | null;
   trackCount?: number;
-  tracks?: Array<{ title: string; length: number | null; artist?: string; number?: string }>;
+  tracks?: Array<{ title: string; length: number | null; artist?: string; number?: string; previewUrl?: string | null; spotifyUrl?: string }>;
   links: { spotify: string; appleMusic: string; youtubeMusic: string };
   spotify?: {
     albumUrl: string;
@@ -61,7 +61,7 @@ export async function findSoundtrack(title: string, year?: number | string | nul
         composer: sp.artist,
         coverArtUrl: sp.image,
         trackCount: sp.tracks.length,
-        tracks: sp.tracks.map((t) => ({ title: t.name, length: t.durationMs, artist: t.artist, number: String(t.trackNumber) })),
+        tracks: sp.tracks.map((t) => ({ title: t.name, length: t.durationMs, artist: t.artist, number: String(t.trackNumber), previewUrl: t.previewUrl, spotifyUrl: t.url })),
         links: spotifyLinks,
         spotify,
       };
