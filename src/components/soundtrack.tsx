@@ -128,7 +128,16 @@ export function Soundtrack({ data }: Props) {
                     {playingIdx === i ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[1px]" />}
                   </button>
                 ) : (
-                  <span className="text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                  <a
+                    href={`https://music.youtube.com/search?q=${encodeURIComponent(`${t.title} ${t.artist ?? ""}`.trim())}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="No 30s preview available — search on YouTube Music"
+                    aria-label={`No preview available for ${t.title}. Search on YouTube Music.`}
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-white/15 text-muted-foreground transition hover:border-white/40 hover:text-foreground"
+                  >
+                    <Music className="h-3.5 w-3.5" />
+                  </a>
                 )}
                 <div className="min-w-0">
                   <p className="truncate">{t.title}</p>

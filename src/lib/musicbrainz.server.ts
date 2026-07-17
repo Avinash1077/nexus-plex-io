@@ -54,6 +54,21 @@ export async function findSoundtrack(title: string, year?: number | string | nul
       };
       // If Spotify found a great match, we can return early with combined data.
       const spotifyLinks = { ...links, spotify: sp.url };
+      let flatTracks = sp.tracks.map((t) => ({
+        title: t.name,
+        length: t.durationMs,
+        artist: t.artist,
+        number: String(t.trackNumber),
+        previewUrl: t.previewUrl,
+        spotifyUrl: t.url,
+      }));
+      // Backfill missing Spotify previews via iTunes (30s samples, no auth).
+      try {
+        const { fillPreviews } = await import("./itunes.server");
+        flatTracks = await fillPreviews(flatTracks, sp.artist);
+      } catch {
+        /* ignore backfill errors */
+      }
       return {
         found: true,
         albumName: sp.name,
@@ -61,7 +76,7 @@ export async function findSoundtrack(title: string, year?: number | string | nul
         composer: sp.artist,
         coverArtUrl: sp.image,
         trackCount: sp.tracks.length,
-        tracks: sp.tracks.map((t) => ({ title: t.name, length: t.durationMs, artist: t.artist, number: String(t.trackNumber), previewUrl: t.previewUrl, spotifyUrl: t.url })),
+        tracks: flatTracks,
         links: spotifyLinks,
         spotify,
       };
@@ -107,6 +122,14 @@ export async function findSoundtrack(title: string, year?: number | string | nul
     } catch {
       /* ignore */
     }
+    // Backfill previews via iTunes for MusicBrainz tracks too.
+    let flatTracks = tracks.slice(0, 40);
+    try {
+      const { fillPreviews } = await import("./itunes.server");
+      flatTracks = await fillPreviews(flatTracks, composer);
+    } catch {
+      /* ignore */
+    }
     return {
       found: true,
       albumName: rg.title,
@@ -116,7 +139,7 @@ export async function findSoundtrack(title: string, year?: number | string | nul
       releaseId: release?.id,
       coverArtUrl,
       trackCount: tracks.length,
-      tracks: tracks.slice(0, 40),
+      tracks: flatTracks,
       links,
       spotify,
     };
