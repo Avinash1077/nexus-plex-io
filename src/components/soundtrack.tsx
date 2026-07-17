@@ -113,11 +113,13 @@ export function Soundtrack({ data }: Props) {
             <p className="text-xs uppercase tracking-widest text-muted-foreground">Tracklist ({data.tracks.length})</p>
             {previewCount > 0 ? (
               <p className="text-xs text-muted-foreground">{previewCount} × 30s previews</p>
-            ) : null}
+            ) : (
+              <p className="text-xs text-muted-foreground">No 30s previews available for this album</p>
+            )}
           </div>
           <ol className="divide-y divide-white/5">
             {data.tracks.map((t, i) => (
-              <li key={i} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 py-2 text-sm">
+              <li key={i} className="grid grid-cols-[2rem_1fr_auto_auto] items-center gap-3 py-2 text-sm">
                 {t.previewUrl ? (
                   <button
                     type="button"
@@ -128,25 +130,42 @@ export function Soundtrack({ data }: Props) {
                     {playingIdx === i ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[1px]" />}
                   </button>
                 ) : (
-                  <a
-                    href={`https://music.youtube.com/search?q=${encodeURIComponent(`${t.title} ${t.artist ?? ""}`.trim())}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    title="No 30s preview available — search on YouTube Music"
-                    aria-label={`No preview available for ${t.title}. Search on YouTube Music.`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-white/15 text-muted-foreground transition hover:border-white/40 hover:text-foreground"
+                  <div
+                    title="No 30-second preview available"
+                    aria-label="No preview available"
+                    className="flex h-8 w-8 items-center justify-center rounded-full border border-dashed border-white/15 text-muted-foreground/60"
                   >
                     <Music className="h-3.5 w-3.5" />
-                  </a>
+                  </div>
                 )}
                 <div className="min-w-0">
                   <p className="truncate">{t.title}</p>
                   {t.artist ? <p className="truncate text-xs text-muted-foreground">{t.artist}</p> : null}
+                  {!t.previewUrl ? (
+                    <p className="text-[10px] uppercase tracking-wider text-muted-foreground/70">Preview unavailable</p>
+                  ) : null}
                 </div>
                 <span className="tabular-nums text-xs text-muted-foreground">{fmt(t.length)}</span>
+                {!t.previewUrl ? (
+                  <a
+                    href={`https://music.youtube.com/search?q=${encodeURIComponent(`${t.title} ${t.artist ?? ""}`.trim())}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[11px] font-medium text-muted-foreground transition hover:border-white/30 hover:text-foreground"
+                  >
+                    <ExternalLink className="h-3 w-3" /> Listen
+                  </a>
+                ) : (
+                  <span />
+                )}
               </li>
             ))}
           </ol>
+          {previewCount === 0 ? (
+            <p className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3 text-xs text-muted-foreground">
+              Spotify and iTunes don't publish 30-second samples for this album. Use the <span className="font-semibold text-foreground">Listen</span> button on any track to hear it on YouTube Music, or open the full album on Spotify / Apple Music above.
+            </p>
+          ) : null}
         </div>
       ) : null}
     </div>
