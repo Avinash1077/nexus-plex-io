@@ -139,7 +139,6 @@ export function Soundtrack({ data }: Props) {
                     <Music className="h-3.5 w-3.5" />
                   </a>
                 )}
-                )}
                 <div className="min-w-0">
                   <p className="truncate">{t.title}</p>
                   {t.artist ? <p className="truncate text-xs text-muted-foreground">{t.artist}</p> : null}
