@@ -1,6 +1,7 @@
-import { Music, ExternalLink } from "lucide-react";
+import { Music, ExternalLink, Play, Pause } from "lucide-react";
+import { useRef, useState, useEffect } from "react";
 
-type Track = { title: string; length: number | null; artist?: string; number?: string };
+type Track = { title: string; length: number | null; artist?: string; number?: string; previewUrl?: string | null; spotifyUrl?: string };
 
 type Props = {
   data: {
@@ -24,6 +25,41 @@ function fmt(ms: number | null) {
 }
 
 export function Soundtrack({ data }: Props) {
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingIdx, setPlayingIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+      audioRef.current = null;
+    };
+  }, []);
+
+  function toggle(idx: number, url: string) {
+    if (playingIdx === idx && audioRef.current) {
+      audioRef.current.pause();
+      setPlayingIdx(null);
+      return;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+    }
+    const a = new Audio(url);
+    a.volume = 0.8;
+    a.onended = () => setPlayingIdx(null);
+    a.onpause = () => {
+      // Only clear if this is still the active audio
+      if (audioRef.current === a && a.ended === false && a.currentTime > 0) {
+        // paused mid-way; keep playingIdx state managed by explicit toggle
+      }
+    };
+    audioRef.current = a;
+    a.play().catch(() => setPlayingIdx(null));
+    setPlayingIdx(idx);
+  }
+
+  const previewCount = (data.tracks ?? []).filter((t) => t.previewUrl).length;
+
   return (
     <div className="rounded-3xl glass p-6 md:p-8">
       <div className="grid gap-6 md:grid-cols-[220px_1fr]">
@@ -73,11 +109,27 @@ export function Soundtrack({ data }: Props) {
 
       {data.tracks?.length ? (
         <div className="mt-8">
-          <p className="mb-2 text-xs uppercase tracking-widest text-muted-foreground">Tracklist ({data.tracks.length})</p>
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-xs uppercase tracking-widest text-muted-foreground">Tracklist ({data.tracks.length})</p>
+            {previewCount > 0 ? (
+              <p className="text-xs text-muted-foreground">{previewCount} × 30s previews</p>
+            ) : null}
+          </div>
           <ol className="divide-y divide-white/5">
             {data.tracks.map((t, i) => (
-              <li key={i} className="grid grid-cols-[2ch_1fr_auto] items-center gap-3 py-2 text-sm">
-                <span className="text-right tabular-nums text-muted-foreground">{i + 1}</span>
+              <li key={i} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 py-2 text-sm">
+                {t.previewUrl ? (
+                  <button
+                    type="button"
+                    onClick={() => toggle(i, t.previewUrl!)}
+                    aria-label={playingIdx === i ? `Pause preview of ${t.title}` : `Play 30-second preview of ${t.title}`}
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/90 text-primary-foreground transition hover:bg-primary"
+                  >
+                    {playingIdx === i ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5 translate-x-[1px]" />}
+                  </button>
+                ) : (
+                  <span className="text-right tabular-nums text-muted-foreground">{i + 1}</span>
+                )}
                 <div className="min-w-0">
                   <p className="truncate">{t.title}</p>
                   {t.artist ? <p className="truncate text-xs text-muted-foreground">{t.artist}</p> : null}
